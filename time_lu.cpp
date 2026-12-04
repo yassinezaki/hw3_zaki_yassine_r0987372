@@ -2,8 +2,9 @@
 #include <iostream>
 #include <string>
 #include <chrono>
+#include <climits>
 
-int function_pointer_dispatch(std::string& methodname, const tws::matrixview<douipivle> A, const tws::vectorview<int> ipiv) {
+int function_pointer_dispatch(std::string& methodname, const tws::matrixview<double> A, const tws::vectorview<int> ipiv) {
     if (methodname == "lu_v1") {
         tws::lu_v1(A, ipiv);
     } else if (methodname == "lu_v2") {
@@ -28,11 +29,12 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
+    std::cout << "n time gflops" << std::endl;
     std::string methodname = argv[1];
     int runs = 5;
-    long long best = LLONG_MAX;
 
     for(int i = 8; i <= 128; i+=8) {
+        long long best = LLONG_MAX;
         for(int r = 0 ; r < runs; ++r) {
             tws::matrix<double> A(i,i);
             tws::vector<int> ipiv(i);
@@ -57,6 +59,7 @@ int main(int argc, char* argv[]) {
     }
 
     for(int i = 256; i <= 2048; i+=128) {
+        long long best = LLONG_MAX;
         for(int r = 0 ; r < runs; ++r) {
             tws::matrix<double> A(i,i);
             tws::vector<int> ipiv(i);

@@ -36,7 +36,7 @@ void one_time(lu_fn lu, int n, int runs) {
     }
 
     double seconds = best / 1e9;
-    double total_flops = (2.0/3.0) * i * i * i;
+    double total_flops = (2.0/3.0) * n * n * n;
     double gflops = (total_flops / best);
 
     std::cout << i << " " << seconds << " "<< gflops << std::endl;

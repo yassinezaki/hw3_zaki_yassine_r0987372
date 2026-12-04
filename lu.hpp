@@ -1,10 +1,16 @@
 #ifndef lu_hpp
 #define lu_hpp
 
+#include <algorithm>
 #include <cassert>
+#include <cmath>
+#include <type_traits>
+#include <utility>
 
 #include "matrix.hpp"
 #include "vector.hpp"
+#include "matmul.hpp"
+#include "triangular_solve.hpp"
 
 extern "C" {
     #include "fortran_functions.h"

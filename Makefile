@@ -3,7 +3,7 @@ $(error MATRIXLIBRARY is not set, set it using export MATRIXLIBRARY=<path_to_tws
 endif
 
 CXX=g++
-CPPFLAGS=-std=c++20 -Wall -Wextra -pedantic -O3 -march=native
+CPPFLAGS=-std=c++20 -Wall -Wextra -pedantic -O3 -march=native -DNDEBUG
 
 HEADERS=lu.hpp triangular_solve.hpp matmul.hpp fortran_functions.h
 
@@ -13,5 +13,8 @@ run_all_code: run_all_code.cpp $(HEADERS)
 time_lu : time_lu.cpp $(HEADERS)
 	$(CXX) $(CPPFLAGS) -o $@ $<  -I$(MATRIXLIBRARY) -lblas -llapack
 
+test_lu : test_lu.cpp $(HEADERS)
+	$(CXX) $(CPPFLAGS) -o $@ $<  -I$(MATRIXLIBRARY) -lblas -llapack
+
 clean:
-	rm -f run_all_code time_lu *.o
+	rm -f run_all_code time_lu test_lu *.o

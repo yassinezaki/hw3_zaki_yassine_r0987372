@@ -4,7 +4,7 @@
 #include <cassert>
 
 #include "matrix.hpp"
-#include "matmul_blocks.hpp"
+#include "matmul.hpp"
 
 namespace tws {
 

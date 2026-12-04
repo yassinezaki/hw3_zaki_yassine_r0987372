@@ -1,0 +1,99 @@
+\documentclass[a4paper]{article}
+\usepackage[a4paper, margin=3cm]{geometry}
+\usepackage{framed}
+\usepackage{listings}
+\usepackage{graphicx}
+\usepackage{epstopdf}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{pgfplots}
+
+\title{Homework Assignment 3: The LU factorization\\ \large Scientific Software / Technisch Wetenschappelijke Software}
+
+\newcommand{\answer}[1]{\vspace{-0.75em}\begin{framed} #1 \end{framed}\vspace{-0.75em}}
+
+\definecolor{ferngreen}{HTML}{56641a}
+\definecolor{perfumepurple}{HTML}{c0affb}
+\definecolor{apricotorange}{HTML}{e6a176}
+\definecolor{orientblue}{HTML}{00678a}
+\definecolor{winered}{HTML}{984464}
+\definecolor{downygreen}{HTML}{5eccab}
+
+
+\author{Yassine Zaki} % Update with your name
+\date{}
+\begin{document}
+
+\maketitle
+
+\IfFileExists{./time_spent.txt}{}{\textcolor{red}{\textbf{Could not find a file named \texttt{time\_spent.txt} in this directory! Make sure to include such a file containing the number of hours you spent on this assignment as part of your submission! Then recompile this report in order to remove this warning.}}}
+
+\section*{Practical info}
+Machine name: \textbf{ Do not forget to update this.} % Update to match the machine you used to perform timings
+
+\paragraph{Other sources} Did you use any sources other than the course material? Cite them here. Did you use generative AI? If so, how did you use it?
+
+\answer{}
+
+
+\subsection*{Questions}
+% NOTE: you can use mmm to abbreviate matrix-matrix multiplication
+\begin{itemize}
+	\item[\textbf{Q1}:] What is the computational cost of the LU factorization?
+	\answer{}
+	\item[\textbf{F1}:] Plot the number of floating point operations per second in function of $n$ for \texttt{lu\_v1}, \texttt{lu\_v2}, \texttt{lu\_v3}, \texttt{lu\_v4}, and \texttt{lu\_lapack}. For the improvements `\texttt{lu\_v2}$\rightarrow$\texttt{lu\_v3}', `\texttt{lu\_v3}$\rightarrow$\texttt{lu\_v4}' and `\texttt{lu\_v4}$\rightarrow$\texttt{lu\_lapack}', explain in one or two sentences how the performance changes and why. Keep it surface-level. If you suspect any anomalies in the performance plot, discuss them as well.
+	\begin{figure}[!h]
+		\centering
+		\begin{tikzpicture}
+			\begin{semilogyaxis}[
+				% You can adjust any of the options below if you find it necessary
+				xlabel=$n$,
+				xtick={90,300,600,1000,1600},
+				ylabel=GFLOPS,
+				ytick={0.25,0.5,1,2,4,8,16},
+				yticklabels={0.25,0.5,1,2,4,8,16},
+				legend style={at={(0.5,-0.2)},anchor=north},
+				width=0.5\textwidth,
+				grid=both,
+                mark size=1.5pt,
+                cycle list={
+                    {ferngreen,mark=square},
+                    {perfumepurple,mark=o},
+                    {apricotorange,mark=+},
+                    {orientblue,mark=triangle},
+                    {winered,mark=otimes},
+                    {downygreen,mark=*}
+                }, 
+			]
+
+			\addplot table [x=n, y=gflops] {plotdata.txt};
+			\addlegendentry{lu\_v1}
+
+			\addplot table [x=n, y=gflops] {plotdata.txt};
+			\addlegendentry{lu\_v2}
+
+			\addplot table [x=n, y=gflops] {plotdata.txt};
+			\addlegendentry{lu\_v3}
+
+			\addplot table [x=n, y=gflops] {plotdata.txt};
+			\addlegendentry{lu\_v4}
+
+			\addplot table [x=n, y=gflops] {plotdata.txt};
+			\addlegendentry{lu\_lapack}
+
+			\end{semilogyaxis}
+		\end{tikzpicture}
+	\end{figure}		
+	\answer{}
+	\item[\textbf{Q2}:] What change did you make to \texttt{lu\_v1} to make it more efficient? Why does this change improve the performance?
+	\answer{}
+	\item[\textbf{Q3}:] Write down the formulas you derived for the recursive forward substitution to solve triangular systems of equations.
+	\answer{}
+	\item[\textbf{Q4}:] If $n = 512$ and $n_b = 64$, then approximately 10\% of the floating point operations in the recursive LU factorization is spent on the LU factorization of the small base-case blocks. What percentage of the runtime will be spent on it in \texttt{lu\_v4}? Explain.
+	\answer{}
+	\item[\textbf{Q5}:] Describe your testing methodology. What did you test and why?
+	\answer{}
+	\item[\textbf{Q6}:] What changes did you make to support \texttt{float} matrices?
+	\answer{}
+\end{itemize}
+\end{document}

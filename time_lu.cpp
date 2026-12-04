@@ -19,7 +19,7 @@ lu_fn function_pointer_dispatch(const std::string& methodname) {
 
 void one_time(lu_fn lu, int n, int runs) {
     long long best = LLONG_MAX;
-    for(int r = 0 ; r < runs; ++r) {
+    for(int r = 0 ; r <= runs; ++r) {
         tws::matrix<double> A(n,n);
         tws::vector<int> ipiv(n);
 
@@ -30,7 +30,7 @@ void one_time(lu_fn lu, int n, int runs) {
         auto end = std::chrono::steady_clock::now();
 
         auto duration = std::chrono::duration_cast<std::chrono::nanoseconds>(end - start).count();
-        if (duration < best) {
+        if (r > 0 && duration < best) {
             best = duration;
         }
     }

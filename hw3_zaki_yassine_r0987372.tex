@@ -29,31 +29,33 @@
 \IfFileExists{./time_spent.txt}{}{\textcolor{red}{\textbf{Could not find a file named \texttt{time\_spent.txt} in this directory! Make sure to include such a file containing the number of hours you spent on this assignment as part of your submission! Then recompile this report in order to remove this warning.}}}
 
 \section*{Practical info}
-Machine name: \textbf{ Do not forget to update this.} % Update to match the machine you used to perform timings
+Machine name: \textbf{ peer} % Update to match the machine you used to perform timings
 
 \paragraph{Other sources} Did you use any sources other than the course material? Cite them here. Did you use generative AI? If so, how did you use it?
 
-\answer{}
+\answer{Yes, I did use Gen AI to check my code and explain certain concepts or parts of the assignment that I did not understand. I also used it to make the report cleaner and more structured.}
 
 
 \subsection*{Questions}
 % NOTE: you can use mmm to abbreviate matrix-matrix multiplication
 \begin{itemize}
 	\item[\textbf{Q1}:] What is the computational cost of the LU factorization?
-	\answer{}
+	\answer{The computational cost of the LU factorization for an $n \times n$ matrix is $\frac{2}{3}n^3$ FLOPs. At each step the submatrix is updated using 2 floating-point operations which are multiplication and subtraction for each entry while operations such as pivot search, row swaps, and divisions require only $\mathcal{O}(n^2)$ FLOPs.}
+    
 	\item[\textbf{F1}:] Plot the number of floating point operations per second in function of $n$ for \texttt{lu\_v1}, \texttt{lu\_v2}, \texttt{lu\_v3}, \texttt{lu\_v4}, and \texttt{lu\_lapack}. For the improvements `\texttt{lu\_v2}$\rightarrow$\texttt{lu\_v3}', `\texttt{lu\_v3}$\rightarrow$\texttt{lu\_v4}' and `\texttt{lu\_v4}$\rightarrow$\texttt{lu\_lapack}', explain in one or two sentences how the performance changes and why. Keep it surface-level. If you suspect any anomalies in the performance plot, discuss them as well.
 	\begin{figure}[!h]
 		\centering
 		\begin{tikzpicture}
-			\begin{semilogyaxis}[
+			\begin{loglogaxis}[
 				% You can adjust any of the options below if you find it necessary
 				xlabel=$n$,
-				xtick={90,300,600,1000,1600},
+				xtick={8,16,32,64,128,256,512,1024,2048},
+	            xticklabels={8,16,32,64,128,256,512,1024,2048},
 				ylabel=GFLOPS,
-				ytick={0.25,0.5,1,2,4,8,16},
-				yticklabels={0.25,0.5,1,2,4,8,16},
+				ytick={0.25,0.5,1,2,4,8,16,32,64,128},
+				yticklabels={0.25,0.5,1,2,4,8,16,32,64,128},
 				legend style={at={(0.5,-0.2)},anchor=north},
-				width=0.5\textwidth,
+				width=0.85\textwidth,
 				grid=both,
                 mark size=1.5pt,
                 cycle list={
@@ -66,34 +68,66 @@ Machine name: \textbf{ Do not forget to update this.} % Update to match the mach
                 }, 
 			]
 
-			\addplot table [x=n, y=gflops] {plotdata.txt};
+			\addplot table [x=n, y=gflops] {lu_v1.txt};
 			\addlegendentry{lu\_v1}
 
-			\addplot table [x=n, y=gflops] {plotdata.txt};
+			\addplot table [x=n, y=gflops] {lu_v2.txt};
 			\addlegendentry{lu\_v2}
 
-			\addplot table [x=n, y=gflops] {plotdata.txt};
+			\addplot table [x=n, y=gflops] {lu_v3.txt};
 			\addlegendentry{lu\_v3}
 
-			\addplot table [x=n, y=gflops] {plotdata.txt};
+			\addplot table [x=n, y=gflops] {lu_v4.txt};
 			\addlegendentry{lu\_v4}
 
-			\addplot table [x=n, y=gflops] {plotdata.txt};
+			\addplot table [x=n, y=gflops] {lu_lapack.txt};
 			\addlegendentry{lu\_lapack}
 
-			\end{semilogyaxis}
+			\end{loglogaxis}
 		\end{tikzpicture}
 	\end{figure}		
-	\answer{}
+	\answer{Improvement \texttt{lu\_v2}\ensuremath{\rightarrow}\texttt{lu\_v3} : we see a good improvement for big n starting from $n = 900$ and this is due to the improved temporal locality of \texttt{lu\_v3}. Before that they are somewhat equal except at $n$ between 40 and 128. Improvement \texttt{lu\_v3}\ensuremath{\rightarrow}\texttt{lu\_v4} : we see a significant improvement after the threshold which also keeps increasing due to SIMD vectorization and microkernels. Improvement \texttt{lu\_v4}\ensuremath{\rightarrow}\texttt{lu\_lapack} : there is an extra improvement due to the optimization of the row-swapping and panel factorization. There are some anomalies. For \texttt{lu\_v1} the performance decreases at powers of 2 due to cache associativity conflicts which causes it to drop sharply at $n = 128$. Above $n = 128$ only multiples of 128 were timed and thus every later \texttt{lu\_v1} point hits these conflicts and outgrowing the cache adds a slow further decline. Also for \texttt{lu\_v3}, \texttt{lu\_v4}, and \texttt{lu\_lapack} the curve drops at powers of 2, starting from $n = 128$, because of cache associativity conflicts. This anomaly is clearly apparent in \texttt{lu\_v3} and \texttt{lu\_v4} but it flattens out in \texttt{lu\_lapack} due to it having an optimized routine for row-swapping. Surprisingly, \texttt{lu\_lapack} is the slowest for very small $n$ because the fixed overhead of LAPACK dominates for small $n$ and it only catches up \texttt{lu\_v4} around $n = 128$.}
+    
 	\item[\textbf{Q2}:] What change did you make to \texttt{lu\_v1} to make it more efficient? Why does this change improve the performance?
-	\answer{}
+	\answer{In essence I changed the loop ordering of the last two inner loops in \texttt{lu\_v1}. The division of the elements was already happening in column-major order so I kept it and put it in a separate loop. It also allows us to access the elements in column-major order in the loops that come after it. Then I looped over the elements of $A$ in a column-major order to improve cache usage. This improves cache usage because \texttt{twsmatrix} stores the elements of a matrix in column-major order and thus when we also access them in column-major order we improve spatial locality because they will likely already be present in the cache. This causes the variant to be more efficient. Add to this that the compiler can also use SIMD due to this loop ordering which makes it even faster. Compared to \texttt{lu\_v2}, \texttt{lu\_v1} loops along a row of the matrix and thus when accessing elements we jump with a stride of $m$ elements in memory. For large matrices this wastes cache capacity.}
+    
 	\item[\textbf{Q3}:] Write down the formulas you derived for the recursive forward substitution to solve triangular systems of equations.
-	\answer{}
+	\answer{Starting from the block partitioning of $LX = B$:
+    \[
+    \left[\begin{array}{cc} L_{00} & 0 \\ L_{10} & L_{11} \end{array}\right]
+    \left[\begin{array}{c} X_{00} \\ X_{10} \end{array}\right]
+    =
+    \left[\begin{array}{c} L_{00}X_{00} \\ L_{10}X_{00} + L_{11}X_{10} \end{array}\right]
+    =
+    \left[\begin{array}{c} B_{00} \\ B_{10} \end{array}\right],
+    \]
+    we obtain the two block equations:
+    \[
+    L_{00}X_{00} = B_{00}, \qquad L_{11}X_{10} = B_{10} - L_{10}X_{00}.
+    \]
+    In \texttt{trsm\_ll\_v2}, this is computed in three steps:
+    \begin{enumerate}
+        \item Recursively solve $L_{00}X_{00} = B_{00}$ and store $X_{00}$ in $B_{00}$ via \texttt{trsm\_ll\_v1} once threshold reached.
+        \item Update $B_{10} \leftarrow B_{10} - L_{10}X_{00}$ using \texttt{matmul\_blocks} with $\alpha = -1, \beta = 1$.
+        \item Recursively solve $L_{11}X_{10} = B_{10}$ and store $X_{10}$ in $B_{10}$.
+    \end{enumerate}}
+    
 	\item[\textbf{Q4}:] If $n = 512$ and $n_b = 64$, then approximately 10\% of the floating point operations in the recursive LU factorization is spent on the LU factorization of the small base-case blocks. What percentage of the runtime will be spent on it in \texttt{lu\_v4}? Explain.
-	\answer{}
+	\answer{In \texttt{lu\_v4} solving the triangular system and mmm are done by BLAS which accounts for 90\% of the flops and it reaches 32 GFLOPS at $n=512$ which includes the base-case. The base-case blocks are factored by \texttt{lu\_v2} which runs at 8 GFLOPS and accounts for 10\% of floating point operations. The fraction of time spent on the base case is \[ \frac{0.1/8}{1/32} = 0.1\cdot\frac{32}{8} = 40\% \] This means that the BLAS part runs at about 48 GFLOPS and thus 10\% of floating-point operations take 40\% of the runtime which means that \texttt{lu\_v2} is the bottleneck of \texttt{lu\_v4} and this is also why \texttt{lu\_lapack} is faster.}
+    
 	\item[\textbf{Q5}:] Describe your testing methodology. What did you test and why?
-	\answer{}
+	\answer{I used the Frobenius norm and checked if the ratio $\|PA-LU\|_F/\|A\|_F$ has the same order as the machine precision of the type being tested $\varepsilon$. I runned every test in both double and float. I also checked if the pivots are valid. I also made checks for the triangular solve. I tested each one for square, tall, and wide matrices. I made the following tests :
+    \begin{itemize}
+ \item \texttt{check\_lu}: factorizes random matrices of sizes up to 200. In half of the cases I set $A(0,0)=0$ to force a row swap. I rebuild $L$ and $U$ and check $\|PA-LU\|_F/\|A\|_F < 100\max(m,n)\,\varepsilon$. 
+  \item \texttt{valid\_pivots}: checks $i \le \texttt{ipiv}[i] < m$, because partial pivoting only swaps row $i$ with a row at or below it.
+  \item \texttt{check\_trsm}: solves $LX=B$. A lower triangular matrix with random $\mathcal{O}(1)$ elements is ill-conditioned so I divided the entries below the diagonal by $\sqrt{n}$ to keep $L$ well conditioned. I check the backward error $\|LX-B\|_F/(\|L\|_F\|X\|_F) < 100\,n\,\varepsilon$.
+    \end{itemize}}
+    
 	\item[\textbf{Q6}:] What changes did you make to support \texttt{float} matrices?
-	\answer{}
+	\answer{The implemented functions are already templated on the scalar type \texttt{T} and thus they automatically work for \texttt{float}. To support \texttt{float} in \texttt{lu\_v4} and \texttt{lu\_lapack} I changed : 
+\begin{enumerate}
+    \item I declared the single-precision Fortran routines \texttt{strsm\_}, \texttt{sgemm\_}, and \texttt{sgetrf\_} with \texttt{float*} arguments in \texttt{fortran\_functions.h}.
+    \item I used compile-time conditional dispatch via \texttt{if constexpr (std::is\_same\_v<T, double>)} and \texttt{else if constexpr (std::is\_same\_v<T, float>)} with \texttt{float} scalar literals such as \texttt{1.0f} and \texttt{-1.0f} in \texttt{lu\_v4} and \texttt{lu\_lapack} to call the corresponding single- or double-precision BLAS/LAPACK routines.
+\end{enumerate}}
 \end{itemize}
 \end{document}
